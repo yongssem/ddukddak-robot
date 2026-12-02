@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AUTHOR } from '../data/author.js';
-import { CHANGELOG, APP_VER } from '../data/changelog.js';
+import { CHANGELOG } from '../data/changelog.js';
 import { hasUnseenUpdate, markUpdateSeen, initSeenVer } from '../lib/prefs.js';
 import { shareAppLink } from '../lib/share.js';
 import { canPrompt, isIOS, isStandalone, onInstallChange, promptInstall } from '../lib/install.js';
@@ -64,8 +64,8 @@ export default function BottomBar({ played }) {
         </button>
       )}
 
-      <button type="button" onClick={openLog} className="ml-auto relative font-stat text-[10px] tracking-[0.2em] uppercase text-lab-text-muted hover:text-lab-blue px-2 py-1" title="업데이트 내역">
-        ver {APP_VER}
+      <button type="button" onClick={openLog} className="ml-auto relative min-h-11 shrink-0 whitespace-nowrap font-stat text-[11px] text-lab-text-muted hover:text-lab-blue px-2" title="업데이트 내역" aria-haspopup="dialog">
+        업데이트 <time dateTime={CHANGELOG[0].date}>{CHANGELOG[0].date.replaceAll('-', '.')}</time>
         {unseen && <span className="absolute top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-lab-orange neon-glow-orange" />}
       </button>
 
@@ -106,15 +106,30 @@ export default function BottomBar({ played }) {
 }
 
 function Modal({ title, onClose, children }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-sm brushed-steel border border-lab-outline rounded p-5 text-[13px] text-lab-text-dim" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      className="m-auto w-[calc(100%_-_2rem)] max-w-sm max-h-[calc(100dvh_-_2rem)] overflow-auto rounded border-0 p-0 backdrop:bg-black/60"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close();
+      }}
+    >
+      <div className="brushed-steel border border-lab-outline rounded p-5 text-[13px] text-lab-text-dim">
         <div className="flex items-center justify-between mb-3">
-          <span className="font-bold text-lab-text">{title}</span>
-          <button type="button" onClick={onClose} className="text-lab-text-muted hover:text-lab-orange" aria-label="닫기">✕</button>
+          <span id={titleId} className="font-bold text-lab-text">{title}</span>
+          <button type="button" onClick={() => dialog.current.close()} className="text-lab-text-muted hover:text-lab-orange" aria-label="닫기">✕</button>
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }

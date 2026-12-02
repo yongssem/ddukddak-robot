@@ -1,6 +1,14 @@
 // 업데이트 내역 ★ 여기만 고치면 된다 (최신이 맨 앞)
 export const CHANGELOG = [
   {
+    ver: '0.3',
+    date: '2026-12-02',
+    items: [
+      { kind: 'up', text: '첫 화면에서 업데이트 날짜를 볼 수 있어요' },
+      { kind: 'fix', text: '업데이트 내역을 Escape 키로 닫고 바로 돌아올 수 있어요' },
+    ],
+  },
+  {
     ver: '0.2',
     date: '2026-09-29',
     items: [
